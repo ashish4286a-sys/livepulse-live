@@ -20,16 +20,11 @@
   </style>
 </head>
 <body class="p-4 flex items-center justify-center min-h-screen">
-  <!-- =====================================================================
-       STEP 1: PASTE THE EXACT SAME FIREBASE REALTIME DATABASE URL BELOW
-       Example: "https://your-new-project-default-rtdb.firebaseio.com"
-       ===================================================================== -->
   <script>
     const DEFAULT_FIREBASE_DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
   </script>
 
   <div class="w-full max-w-md space-y-4">
-    <!-- Top Player Status Bar -->
     <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-sm">LP</div>
@@ -43,14 +38,13 @@
       </div>
     </div>
 
-    <!-- SCREEN 1: JOIN FORM (No Host Option Here) -->
     <section id="joinScreen" class="glass rounded-2xl p-6 space-y-4">
       <h1 class="text-xl font-extrabold">Join Live Quiz</h1>
       <p class="text-xs text-slate-400">Enter your name to join the room scanned from the host screen.</p>
 
       <div id="dbManualWrap" class="hidden space-y-1">
         <label class="text-xs text-slate-400">Firebase Database URL</label>
-        <input id="dbUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com"
+        <input id="dbUrlInput" type="text" placeholder="https://livepulse2-default-rtdb.firebaseio.com"
           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
       </div>
 
@@ -68,26 +62,23 @@
 
       <p id="joinError" class="text-xs text-rose-400 hidden"></p>
 
-      <button onclick="joinRoom()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+      <button id="joinGameBtn" type="button" onclick="joinRoom()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
         Join Game →
       </button>
     </section>
 
-    <!-- SCREEN 2: WAITING IN LOBBY -->
     <section id="waitingLobbyScreen" class="hidden glass rounded-2xl p-8 text-center space-y-3">
       <p class="text-xs uppercase tracking-wider text-indigo-300 font-bold">You're In!</p>
       <h2 id="joinedNameDisplay" class="text-2xl font-black"></h2>
       <p class="text-sm text-slate-400">Waiting for host to start the quiz...</p>
     </section>
 
-    <!-- SCREEN 3: 5-SECOND GET READY -->
     <section id="prepScreen" class="hidden glass rounded-2xl p-8 text-center space-y-3">
       <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Get Ready!</p>
       <p id="playerPrepCount" class="text-6xl font-black text-white">5</p>
       <p id="playerQLabel" class="text-xs text-slate-400">Question 1</p>
     </section>
 
-    <!-- SCREEN 4: 15-SECOND ANSWER BUTTONS -->
     <section id="answerScreen" class="hidden glass rounded-2xl p-5 space-y-4">
       <div class="flex items-center justify-between text-xs text-slate-400">
         <span id="ansQProgress">Question 1</span>
@@ -100,7 +91,6 @@
       </p>
     </section>
 
-    <!-- SCREEN 5: ROUND RESULT / FINAL -->
     <section id="resultScreen" class="hidden glass rounded-2xl p-7 text-center space-y-3">
       <p id="roundVerdict" class="text-2xl font-black"></p>
       <p id="roundPointsEarned" class="text-sm text-slate-300"></p>
@@ -120,7 +110,7 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const urlPin = (params.get("room") || "").trim();
-    let dbUrl = localStorage.getItem("livepulse_db_url") || DEFAULT_FIREBASE_DB_URL || "";
+    let dbUrl = DEFAULT_FIREBASE_DB_URL || localStorage.getItem("livepulse_db_url") || "";
     let playerId = "p_" + Math.random().toString(36).slice(2, 10);
     let roomPin = urlPin;
     let nickname = "";
@@ -139,6 +129,7 @@
 
     async function joinRoom() {
       const errEl = document.getElementById("joinError");
+      const btn = document.getElementById("joinGameBtn");
       errEl.classList.add("hidden");
 
       const manualDb = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
@@ -166,12 +157,17 @@
         return;
       }
 
+      btn.disabled = true;
+      btn.textContent = "Joining...";
+
       try {
         const stateRes = await fetch(`${dbUrl}/rooms/${roomPin}/state.json`);
         const stateData = await stateRes.json();
         if (!stateData) {
-          errEl.textContent = "Room not found. Make sure Host Lobby is open.";
+          errEl.textContent = "Room not found. Open QR Lobby on host screen first.";
           errEl.classList.remove("hidden");
+          btn.disabled = false;
+          btn.textContent = "Join Game →";
           return;
         }
 
@@ -190,8 +186,10 @@
         showPlayerScreen("waitingLobbyScreen");
         startPlayerLoop();
       } catch (_) {
-        errEl.textContent = "Connection error. Check Firebase URL and internet.";
+        errEl.textContent = "Connection error. Check Firebase URL, rules, and internet.";
         errEl.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Join Game →";
       }
     }
 
@@ -250,7 +248,7 @@
               const labels = ["A", "B", "C", "D"];
               const grid = document.getElementById("playerOptionsGrid");
               grid.innerHTML = state.question.options.map((opt, idx) => `
-                <button onclick="sendChoice(${idx}, ${state.qIndex})"
+                <button type="button" onclick="sendChoice(${idx}, ${state.qIndex})"
                   class="opt-btn w-full text-left px-4 py-3.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 font-bold text-sm">
                   <span class="mr-2 text-indigo-300">${labels[idx]}.</span>${escapeHtml(opt)}
                 </button>
