@@ -21,17 +21,11 @@
   </style>
 </head>
 <body class="p-4 md:p-6">
-  <!-- =====================================================================
-       STEP 1: PASTE YOUR NEW FIREBASE REALTIME DATABASE URL BELOW
-       Example: "https://your-new-project-default-rtdb.firebaseio.com"
-       (Do NOT put console.firebase.google.com link here)
-       ===================================================================== -->
   <script>
     const DEFAULT_FIREBASE_DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
   </script>
 
   <div class="max-w-7xl mx-auto space-y-5">
-    <!-- Top Header -->
     <header class="glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-lg">
@@ -47,10 +41,10 @@
         <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
           Firebase URL Pending
         </span>
-        <button id="soundToggleBtn" onclick="toggleSound()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700">
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700">
           Sound: ON
         </button>
-        <button onclick="openDbModal()" class="text-xs px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40">
+        <button type="button" onclick="openDbModal()" class="text-xs px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40">
           Set Firebase URL
         </button>
       </div>
@@ -64,13 +58,13 @@
           <p class="text-sm text-slate-400">Edit questions, add/remove any count, then open QR Lobby.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="addQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold border border-slate-700">
+          <button type="button" onclick="addQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold border border-slate-700">
             + Add Question
           </button>
-          <button onclick="resetGKQuestions()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold border border-slate-700">
+          <button type="button" onclick="resetGKQuestions()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold border border-slate-700">
             Reset 10 GK
           </button>
-          <button onclick="openLobby()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+          <button type="button" onclick="openLobby()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
             Open QR Lobby →
           </button>
         </div>
@@ -102,10 +96,10 @@
         </div>
 
         <div class="w-full pt-2 flex gap-2.5">
-          <button onclick="backToSetup()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">
+          <button type="button" onclick="backToSetup()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">
             ← Edit Qs
           </button>
-          <button onclick="startQuiz()" class="w-2/3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+          <button type="button" onclick="startQuiz()" class="w-2/3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
             Start Quiz ▶
           </button>
         </div>
@@ -138,9 +132,8 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LIVE GAME (PREP 5s / QUESTION 15s / RESULTS + TOP-RIGHT LEADERBOARD) -->
+    <!-- VIEW 3: LIVE GAME -->
     <section id="gameView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left / Main Stage (8 cols) -->
       <div class="lg:col-span-8 glass rounded-2xl p-6 space-y-5">
         <div class="flex items-center justify-between gap-3">
           <span id="qProgressText" class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-slate-800 text-slate-300">
@@ -154,26 +147,22 @@
           </div>
         </div>
 
-        <!-- 5-Second Get Ready Screen -->
         <div id="prepPanel" class="py-12 text-center space-y-3 rounded-2xl bg-slate-900/70 border border-slate-800">
           <p class="text-sm uppercase tracking-widest text-amber-300 font-bold">Get Ready!</p>
           <p id="prepCountdownBig" class="text-7xl font-black text-white">5</p>
           <p class="text-sm text-slate-400">Look at your phone—options unlock in a moment</p>
         </div>
 
-        <!-- 15-Second Active Question + Option Vote Bars -->
         <div id="questionPanel" class="hidden space-y-5">
           <h2 id="activeQuestionText" class="text-2xl font-extrabold leading-snug"></h2>
-
           <div id="optionBarsContainer" class="space-y-3"></div>
-
           <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
             <span id="answeredCounterText" class="text-sm text-slate-400">Answers received: 0 / 0</span>
             <div class="flex gap-2">
-              <button id="revealNowBtn" onclick="finishQuestionRound()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+              <button id="revealNowBtn" type="button" onclick="finishQuestionRound()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
                 Show Results & Rank
               </button>
-              <button id="nextQuestionBtn" onclick="nextQuestionOrFinish()" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+              <button id="nextQuestionBtn" type="button" onclick="nextQuestionOrFinish()" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
                 Next Question →
               </button>
             </div>
@@ -181,7 +170,6 @@
         </div>
       </div>
 
-      <!-- Top-Right Live Leaderboard (4 cols) -->
       <aside class="lg:col-span-4 glass rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
@@ -200,7 +188,7 @@
     <section id="finalView" class="hidden glass rounded-2xl p-8 text-center space-y-6">
       <h2 class="text-3xl font-black">Quiz Completed — Final Winners</h2>
       <div id="finalPodiumList" class="max-w-xl mx-auto space-y-3 text-left"></div>
-      <button onclick="resetEntireQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">
+      <button type="button" onclick="resetEntireQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">
         Create New Room
       </button>
     </section>
@@ -211,13 +199,13 @@
     <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
       <h3 class="text-lg font-bold">Connect Firebase Realtime Database</h3>
       <p class="text-xs text-slate-400">
-        Paste your Realtime Database URL ending in <code class="text-indigo-300">.firebaseio.com</code> (or <code class="text-indigo-300">.firebasedatabase.app</code>).
+        Paste your Realtime Database URL ending in <code class="text-indigo-300">.firebaseio.com</code>.
       </p>
-      <input id="dbUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com"
+      <input id="dbUrlInput" type="text" placeholder="https://livepulse2-default-rtdb.firebaseio.com"
         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
       <div class="flex justify-end gap-2">
-        <button onclick="closeDbModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Cancel</button>
-        <button onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save & Connect</button>
+        <button type="button" onclick="closeDbModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Cancel</button>
+        <button type="button" onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save & Connect</button>
       </div>
     </div>
   </div>
@@ -238,17 +226,16 @@
 
     let questions = JSON.parse(JSON.stringify(GK_QUESTIONS));
     let roomPin = String(Math.floor(100000 + Math.random() * 900000));
-    let dbUrl = localStorage.getItem("livepulse_db_url") || DEFAULT_FIREBASE_DB_URL || "";
+    let dbUrl = DEFAULT_FIREBASE_DB_URL || localStorage.getItem("livepulse_db_url") || "";
     let soundEnabled = true;
-    let players = {}; // playerId -> { name, score, lastAnswerQ, lastChoice, lastEarned }
+    let players = {};
     let currentQIndex = 0;
-    let phase = "lobby"; // lobby | prep | question | reveal | finished
+    let phase = "lobby";
     let countdownSec = 0;
     let questionStartTime = 0;
     let mainInterval = null;
     let pollInterval = null;
 
-    // Subtle Web Audio API tones
     let audioCtx = null;
     function playTone(freq = 520, duration = 0.09, type = "sine") {
       if (!soundEnabled) return;
@@ -323,7 +310,7 @@
         card.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-indigo-300">Q${idx + 1}</span>
-            <button onclick="removeQuestion(${idx})" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
+            <button type="button" onclick="removeQuestion(${idx})" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
           </div>
           <input type="text" value="${escapeHtml(item.q)}" onchange="questions[${idx}].q = this.value"
             placeholder="Enter question..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
@@ -398,7 +385,11 @@
       const joinUrl = `${base}?room=${roomPin}`;
       const box = document.getElementById("qrcodeBox");
       box.innerHTML = "";
-      new QRCode(box, { text: joinUrl, width: 176, height: 176 });
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, { text: joinUrl, width: 176, height: 176 });
+      } else {
+        box.innerHTML = `<p class="text-xs text-slate-900 break-all p-2">${escapeHtml(joinUrl)}</p>`;
+      }
     }
 
     function startQuiz() {
@@ -591,7 +582,6 @@
       clearInterval(pollInterval);
     }
 
-    // Score calculation called when polling player answers
     function evaluateAnswers() {
       const qObj = questions[currentQIndex];
       if (!qObj) return;
@@ -668,7 +658,6 @@
 
           if (phase === "question") {
             evaluateAnswers();
-            // Push updated scores back so player screen sees live points & rank
             for (const p of Object.values(players)) {
               await fetch(`${dbUrl}/rooms/${roomPin}/players/${p.id}.json`, {
                 method: "PATCH",
@@ -710,7 +699,6 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
     }
 
-    // Init
     updateSyncBadge();
     renderSetup();
   </script>
