@@ -50,7 +50,6 @@
       </div>
     </header>
 
-    <!-- VIEW 1: QUESTION SETUP -->
     <section id="setupView" class="space-y-5">
       <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -73,7 +72,6 @@
       <div id="questionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- VIEW 2: QR LOBBY -->
     <section id="lobbyView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-5 glass rounded-2xl p-6 flex flex-col items-center text-center space-y-4">
         <span class="text-xs uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">
@@ -132,7 +130,6 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LIVE GAME -->
     <section id="gameView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-8 glass rounded-2xl p-6 space-y-5">
         <div class="flex items-center justify-between gap-3">
@@ -160,7 +157,7 @@
             <span id="answeredCounterText" class="text-sm text-slate-400">Answers received: 0 / 0</span>
             <div class="flex gap-2">
               <button id="revealNowBtn" type="button" onclick="finishQuestionRound()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
-                Show Results & Rank
+                Show Results &amp; Rank
               </button>
               <button id="nextQuestionBtn" type="button" onclick="nextQuestionOrFinish()" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
                 Next Question →
@@ -184,7 +181,6 @@
       </aside>
     </section>
 
-    <!-- VIEW 4: FINAL PODIUM -->
     <section id="finalView" class="hidden glass rounded-2xl p-8 text-center space-y-6">
       <h2 class="text-3xl font-black">Quiz Completed — Final Winners</h2>
       <div id="finalPodiumList" class="max-w-xl mx-auto space-y-3 text-left"></div>
@@ -194,7 +190,6 @@
     </section>
   </div>
 
-  <!-- Firebase URL Modal -->
   <div id="dbModal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
     <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
       <h3 class="text-lg font-bold">Connect Firebase Realtime Database</h3>
@@ -205,7 +200,7 @@
         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeDbModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Cancel</button>
-        <button type="button" onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save & Connect</button>
+        <button type="button" onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save &amp; Connect</button>
       </div>
     </div>
   </div>
@@ -696,7 +691,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     updateSyncBadge();
