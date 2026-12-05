@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindRush Arena — Live Quiz Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.16), transparent 38%),
+        linear-gradient(180deg, #070b16 0%, #0d1326 55%, #070b16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+    }
+    .hero-banner {
+      background: linear-gradient(125deg, rgba(79, 70, 229, 0.28) 0%, rgba(15, 23, 42, 0.9) 55%, rgba(16, 185, 129, 0.18) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+  </style>
+</head>
+<body class="p-4 md:p-6">
+  <script>
+    const DEFAULT_FIREBASE_DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
+  </script>
+
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Top Header -->
+    <header class="panel rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 text-slate-950 flex items-center justify-center font-black text-base tracking-tight">
+          MR
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-lg tracking-tight">MindRush Arena</span>
+            <span class="text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+              Live Edition
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Live Quiz Arena • 5s Prep + 15s Speed Round • Synced with player.html</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+          Firebase Connected
+        </span>
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 font-medium">
+          Sound: ON
+        </button>
+        <button type="button" onclick="openDbModal()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 font-medium">
+          DB URL
+        </button>
+        <button type="button" onclick="goToOriginalIndex()" class="text-xs px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-extrabold">
+          Open index.html →
+        </button>
+      </div>
+    </header>
+
+    <!-- Attention-Grabbing Banner -->
+    <section class="hero-banner rounded-2xl p-5 md:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <p class="text-xs uppercase tracking-widest text-amber-300 font-extrabold">
+          One Stage • Instant Buzzers • Live Leaderboard
+        </p>
+        <h2 class="text-2xl md:text-3xl font-black tracking-tight">
+          MindRush Arena — Think Fast, Score First!
+        </h2>
+        <p class="text-sm text-slate-300 max-w-2xl">
+          Host your live round, launch the QR lobby for phones, or jump straight into <span class="text-indigo-300 font-semibold">index.html</span> whenever you want.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button type="button" onclick="openLobby()" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm">
+          Launch Arena Lobby →
+        </button>
+        <button type="button" onclick="goToOriginalIndex()" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-600 font-bold text-sm">
+          Next: index.html
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: SETUP -->
+    <section id="setupView" class="space-y-4">
+      <div class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Question Deck (<span id="qCountLabel">10</span> Questions)</h3>
+          <p class="text-xs text-slate-400">Customize questions or keep the default 10-question pack.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="addQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">
+            + Add Question
+          </button>
+          <button type="button" onclick="resetGKQuestions()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">
+            Reset 10 Pack
+          </button>
+          <button type="button" onclick="openLobby()" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">
+            Open QR Lobby →
+          </button>
+        </div>
+      </div>
+
+      <div id="questionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW 2: QR LOBBY -->
+    <section id="lobbyView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 panel rounded-2xl p-6 flex flex-col items-center text-center space-y-4">
+        <span class="text-xs uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">
+          Player Entry QR
+        </span>
+
+        <div class="bg-white p-4 rounded-2xl">
+          <div id="qrcodeBox"></div>
+        </div>
+
+        <div>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Arena Room PIN</p>
+          <p id="roomPinDisplay" class="text-4xl font-black tracking-widest text-emerald-400">------</p>
+        </div>
+
+        <div class="w-full text-left space-y-1.5">
+          <label class="text-xs text-slate-400 block">Player URL</label>
+          <input id="playerBaseUrlInput" type="text" onchange="refreshQrCode()"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200" />
+        </div>
+
+        <div class="w-full pt-2 flex gap-2.5">
+          <button type="button" onclick="backToSetup()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">
+            ← Edit Qs
+          </button>
+          <button type="button" onclick="startQuiz()" class="w-2/3 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm">
+            Start Quiz ▶
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 panel rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold">Joined Players</h3>
+              <p class="text-xs text-slate-400">Live updates as players scan QR and enter their name</p>
+            </div>
+            <div class="text-right">
+              <span id="lobbyCount" class="text-3xl font-black text-emerald-400">0</span>
+              <p class="text-xs text-slate-400">Players</p>
+            </div>
+          </div>
+
+          <div id="lobbyPlayersGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <p class="text-sm text-slate-400 col-span-full py-8 text-center">
+              Waiting for players to join via QR code or Room PIN...
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>Questions loaded: <strong id="lobbyQCount" class="text-white">10</strong></span>
+          <span>Format: <strong>5s Get Ready</strong> → <strong>15s Answer</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LIVE GAME -->
+    <section id="gameView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 panel rounded-2xl p-6 space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <span id="qProgressText" class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-slate-800 text-slate-200">
+            Question 1 / 10
+          </span>
+          <div class="flex items-center gap-3">
+            <span id="phaseBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300">
+              GET READY
+            </span>
+            <span id="timerDisplay" class="text-3xl font-black text-white tabular-nums">5s</span>
+          </div>
+        </div>
+
+        <div id="prepPanel" class="py-12 text-center space-y-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+          <p class="text-sm uppercase tracking-widest text-amber-300 font-extrabold">Get Ready!</p>
+          <p id="prepCountdownBig" class="text-7xl font-black text-white">5</p>
+          <p class="text-sm text-slate-400">Options unlock on player screens in a moment</p>
+        </div>
+
+        <div id="questionPanel" class="hidden space-y-5">
+          <h3 id="activeQuestionText" class="text-2xl font-extrabold leading-snug"></h3>
+          <div id="optionBarsContainer" class="space-y-3"></div>
+          <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <span id="answeredCounterText" class="text-sm text-slate-400">Answers received: 0 / 0</span>
+            <div class="flex gap-2">
+              <button id="revealNowBtn" type="button" onclick="finishQuestionRound()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">
+                Show Results & Rank
+              </button>
+              <button id="nextQuestionBtn" type="button" onclick="nextQuestionOrFinish()" class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm">
+                Next Question →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 panel rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="font-bold text-base">Live Standings</h3>
+            <p class="text-xs text-slate-400">Accuracy + speed bonus</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">
+            LIVE TABLE
+          </span>
+        </div>
+        <div id="leaderboardList" class="space-y-2"></div>
+      </aside>
+    </section>
+
+    <!-- VIEW 4: FINAL PODIUM -->
+    <section id="finalView" class="hidden panel rounded-2xl p-8 text-center space-y-6">
+      <h2 class="text-3xl font-black">Arena Round Complete — Top Performers</h2>
+      <div id="finalPodiumList" class="max-w-xl mx-auto space-y-3 text-left"></div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="resetEntireQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">
+          Start New Round
+        </button>
+        <button type="button" onclick="goToOriginalIndex()" class="px-6 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm">
+          Open index.html →
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase URL Modal -->
+  <div id="dbModal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="panel rounded-2xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Firebase Realtime Database URL</h3>
+      <input id="dbUrlInput" type="text" placeholder="https://livepulse2-default-rtdb.firebaseio.com"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeDbModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Cancel</button>
+        <button type="button" onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GK_QUESTIONS = [
+      { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
+      { q: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], correct: 2 },
+      { q: "Who wrote the Indian national song 'Vande Mataram'?", options: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Sarojini Naidu", "Subramania Bharati"], correct: 1 },
+      { q: "Which gas makes up the largest percentage of Earth's atmosphere?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"], correct: 2 },
+      { q: "In which year did India launch Chandrayaan-3?", options: ["2021", "2022", "2023", "2024"], correct: 2 },
+      { q: "Which is the longest river in the world?", options: ["Amazon", "Nile", "Yangtze", "Ganga"], correct: 1 },
+      { q: "What does 'HTTP' stand for on the web?", options: ["HyperText Transfer Protocol", "High Transmission Text Process", "Hyperlink Terminal Transfer Path", "Host Transfer Type Program"], correct: 0 },
+      { q: "Which metal is liquid at standard room temperature?", options: ["Iron", "Mercury", "Zinc", "Aluminum"], correct: 1 },
+      { q: "Which country hosted the 2024 Summer Olympics?", options: ["Japan", "Brazil", "France", "United States"], correct: 2 },
+      { q: "What is the hardest natural substance on Earth?", options: ["Gold", "Quartz", "Diamond", "Topaz"], correct: 2 }
+    ];
+
+    let questions = JSON.parse(JSON.stringify(GK_QUESTIONS));
+    let roomPin = String(Math.floor(100000 + Math.random() * 900000));
+    let dbUrl = DEFAULT_FIREBASE_DB_URL || localStorage.getItem("livepulse_db_url") || "";
+    let soundEnabled = true;
+    let players = {};
+    let currentQIndex = 0;
+    let phase = "lobby";
+    let countdownSec = 0;
+    let questionStartTime = 0;
+    let mainInterval = null;
+    let pollInterval = null;
+
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.09, type = "sine") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function goToOriginalIndex() {
+      const base = window.location.href.split("?")[0];
+      const target = base.replace(/[^/]*$/, "index.html");
+      window.location.href = target;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+    }
+
+    function openDbModal() {
+      document.getElementById("dbUrlInput").value = dbUrl;
+      document.getElementById("dbModal").classList.remove("hidden");
+    }
+
+    function closeDbModal() {
+      document.getElementById("dbModal").classList.add("hidden");
+    }
+
+    function saveDbUrl() {
+      const val = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
+      if (!val.startsWith("https://")) return alert("Enter a valid https:// database URL.");
+      dbUrl = val;
+      localStorage.setItem("livepulse_db_url", dbUrl);
+      updateSyncBadge();
+      closeDbModal();
+      syncRoomState();
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncStatus");
+      if (dbUrl && dbUrl.startsWith("https://")) {
+        badge.textContent = "Firebase Connected";
+        badge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium";
+      } else {
+        badge.textContent = "Firebase URL Needed";
+        badge.className = "text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium";
+      }
+    }
+
+    function getDefaultPlayerUrl() {
+      const href = window.location.href.split("?")[0];
+      return href.replace(/[^/]*$/, "player.html");
+    }
+
+    function renderSetup() {
+      document.getElementById("qCountLabel").textContent = questions.length;
+      document.getElementById("lobbyQCount").textContent = questions.length;
+      const list = document.getElementById("questionsList");
+      list.innerHTML = "";
+
+      questions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "panel rounded-xl p-4 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-300">Q${idx + 1}</span>
+            <button type="button" onclick="removeQuestion(${idx})" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
+          </div>
+          <input type="text" value="${escapeHtml(item.q)}" onchange="questions[${idx}].q = this.value"
+            placeholder="Enter question..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            ${item.options.map((opt, oIdx) => `
+              <div class="flex items-center gap-1.5">
+                <input type="radio" name="correct_${idx}" ${item.correct === oIdx ? "checked" : ""}
+                  onchange="questions[${idx}].correct = ${oIdx}" title="Mark as correct answer" />
+                <input type="text" value="${escapeHtml(opt)}" onchange="questions[${idx}].options[${oIdx}] = this.value"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+              </div>
+            `).join("")}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addQuestion() {
+      questions.push({ q: "", options: ["Option A", "Option B", "Option C", "Option D"], correct: 0 });
+      renderSetup();
+    }
+
+    function removeQuestion(idx) {
+      if (questions.length <= 1) return alert("Keep at least 1 question.");
+      questions.splice(idx, 1);
+      renderSetup();
+    }
+
+    function resetGKQuestions() {
+      questions = JSON.parse(JSON.stringify(GK_QUESTIONS));
+      renderSetup();
+    }
+
+    function showSection(id) {
+      ["setupView", "lobbyView", "gameView", "finalView"].forEach(sec => {
+        const el = document.getElementById(sec);
+        el.classList.add("hidden");
+        el.classList.remove("grid");
+      });
+      const target = document.getElementById(id);
+      target.classList.remove("hidden");
+      if (id === "lobbyView" || id === "gameView") target.classList.add("grid");
+    }
+
+    function openLobby() {
+      if (!dbUrl) return openDbModal();
+      players = {};
+      phase = "lobby";
+      document.getElementById("roomPinDisplay").textContent = roomPin;
+      document.getElementById("playerBaseUrlInput").value = getDefaultPlayerUrl();
+      refreshQrCode();
+      showSection("lobbyView");
+      syncRoomState();
+      startPollingPlayers();
+    }
+
+    function backToSetup() {
+      stopLoops();
+      phase = "setup";
+      syncRoomState();
+      renderSetup();
+      showSection("setupView");
+    }
+
+    function refreshQrCode() {
+      const base = document.getElementById("playerBaseUrlInput").value.trim();
+      const joinUrl = `${base}?room=${roomPin}`;
+      const box = document.getElementById("qrcodeBox");
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, { text: joinUrl, width: 176, height: 176 });
+      } else {
+        box.innerHTML = `<p class="text-xs text-slate-900 break-all p-2">${escapeHtml(joinUrl)}</p>`;
+      }
+    }
+
+    function startQuiz() {
+      if (!questions.length) return alert("Add at least one question.");
+      currentQIndex = 0;
+      startPrepPhase();
+    }
+
+    function startPrepPhase() {
+      clearInterval(mainInterval);
+      phase = "prep";
+      countdownSec = 5;
+      showSection("gameView");
+      document.getElementById("prepPanel").classList.remove("hidden");
+      document.getElementById("questionPanel").classList.add("hidden");
+      document.getElementById("phaseBadge").textContent = "5s GET READY";
+      document.getElementById("qProgressText").textContent = `Question ${currentQIndex + 1} / ${questions.length}`;
+      renderLeaderboard();
+      updatePrepUI();
+      syncRoomState();
+
+      mainInterval = setInterval(() => {
+        countdownSec--;
+        playTone(600, 0.07);
+        updatePrepUI();
+        syncRoomState();
+        if (countdownSec <= 0) {
+          clearInterval(mainInterval);
+          startQuestionPhase();
+        }
+      }, 1000);
+    }
+
+    function updatePrepUI() {
+      const sec = Math.max(0, countdownSec);
+      document.getElementById("timerDisplay").textContent = `${sec}s`;
+      document.getElementById("prepCountdownBig").textContent = String(sec);
+    }
+
+    function startQuestionPhase() {
+      clearInterval(mainInterval);
+      phase = "question";
+      countdownSec = 15;
+      questionStartTime = Date.now();
+      playTone(760, 0.14);
+
+      document.getElementById("prepPanel").classList.add("hidden");
+      document.getElementById("questionPanel").classList.remove("hidden");
+      document.getElementById("revealNowBtn").classList.remove("hidden");
+      document.getElementById("nextQuestionBtn").classList.add("hidden");
+      document.getElementById("phaseBadge").textContent = "15s ANSWER";
+
+      const qObj = questions[currentQIndex];
+      document.getElementById("activeQuestionText").textContent = qObj.q;
+      updateQuestionUI();
+      syncRoomState();
+
+      mainInterval = setInterval(() => {
+        countdownSec--;
+        if (countdownSec <= 5 && countdownSec > 0) playTone(880, 0.08);
+        updateQuestionUI();
+        syncRoomState();
+
+        const totalPlayers = Object.keys(players).length;
+        const answeredCount = Object.values(players).filter(p => p.lastAnswerQ === currentQIndex).length;
+        if ((totalPlayers > 0 && answeredCount >= totalPlayers) || countdownSec <= 0) {
+          finishQuestionRound();
+        }
+      }, 1000);
+    }
+
+    function updateQuestionUI() {
+      const sec = Math.max(0, countdownSec);
+      document.getElementById("timerDisplay").textContent = `${sec}s`;
+
+      const qObj = questions[currentQIndex];
+      const totalPlayers = Object.keys(players).length;
+      const counts = [0, 0, 0, 0];
+      let answeredCount = 0;
+
+      Object.values(players).forEach(p => {
+        if (p.lastAnswerQ === currentQIndex && typeof p.lastChoice === "number") {
+          counts[p.lastChoice] = (counts[p.lastChoice] || 0) + 1;
+          answeredCount++;
+        }
+      });
+
+      document.getElementById("answeredCounterText").textContent = `Answers received: ${answeredCount} / ${totalPlayers}`;
+
+      const labels = ["A", "B", "C", "D"];
+      document.getElementById("optionBarsContainer").innerHTML = qObj.options.map((optText, idx) => {
+        const count = counts[idx];
+        const pct = answeredCount > 0 ? Math.round((count / answeredCount) * 100) : 0;
+        const isCorrect = phase === "reveal" && idx === qObj.correct;
+        return `
+          <div class="rounded-xl p-3 border ${isCorrect ? "border-emerald-400 bg-emerald-500/15" : "border-slate-800 bg-slate-900/80"}">
+            <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
+              <span><strong class="text-indigo-300 mr-2">${labels[idx]}.</strong>${escapeHtml(optText)} ${isCorrect ? "✓ (Correct)" : ""}</span>
+              <span class="tabular-nums text-slate-300">${count} votes (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full ${isCorrect ? "bg-emerald-400" : "bg-indigo-500"} transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderLeaderboard();
+    }
+
+    function finishQuestionRound() {
+      clearInterval(mainInterval);
+      phase = "reveal";
+      playTone(500, 0.16);
+      document.getElementById("phaseBadge").textContent = "RESULTS";
+      document.getElementById("revealNowBtn").classList.add("hidden");
+      document.getElementById("nextQuestionBtn").classList.remove("hidden");
+      document.getElementById("nextQuestionBtn").textContent =
+        currentQIndex + 1 < questions.length ? "Next Question →" : "See Final Winners";
+      updateQuestionUI();
+      syncRoomState();
+    }
+
+    function nextQuestionOrFinish() {
+      if (currentQIndex + 1 < questions.length) {
+        currentQIndex++;
+        startPrepPhase();
+      } else {
+        phase = "finished";
+        showSection("finalView");
+        renderFinalPodium();
+        syncRoomState();
+      }
+    }
+
+    function getRankedPlayers() {
+      return Object.entries(players)
+        .map(([id, p]) => ({ id, ...p }))
+        .sort((a, b) => (b.score || 0) - (a.score || 0));
+    }
+
+    function renderLeaderboard() {
+      const ranked = getRankedPlayers();
+      const box = document.getElementById("leaderboardList");
+      if (!ranked.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No players yet</p>`;
+        return;
+      }
+      box.innerHTML = ranked.map((p, idx) => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"} text-xs font-black flex items-center justify-center">
+              ${idx + 1}
+            </span>
+            <span class="font-semibold text-sm">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-bold text-sm text-emerald-400 tabular-nums">${p.score || 0} pts</span>
+        </div>
+      `).join("");
+    }
+
+    function renderFinalPodium() {
+      const ranked = getRankedPlayers();
+      document.getElementById("finalPodiumList").innerHTML = ranked.map((p, idx) => `
+        <div class="flex items-center justify-between px-4 py-3 rounded-xl panel">
+          <div class="flex items-center gap-3">
+            <span class="text-lg font-black text-amber-300">#${idx + 1}</span>
+            <span class="font-bold">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-black text-emerald-400">${p.score || 0} pts</span>
+        </div>
+      `).join("");
+    }
+
+    function resetEntireQuiz() {
+      stopLoops();
+      roomPin = String(Math.floor(100000 + Math.random() * 900000));
+      players = {};
+      currentQIndex = 0;
+      phase = "setup";
+      showSection("setupView");
+    }
+
+    function stopLoops() {
+      clearInterval(mainInterval);
+      clearInterval(pollInterval);
+    }
+
+    function evaluateAnswers() {
+      const qObj = questions[currentQIndex];
+      if (!qObj) return;
+      Object.values(players).forEach(p => {
+        if (p.lastAnswerQ === currentQIndex && !p.scoredThisQ) {
+          p.scoredThisQ = true;
+          if (p.lastChoice === qObj.correct) {
+            const elapsedSec = Math.min(15, Math.max(0, (p.lastAnswerAt - questionStartTime) / 1000));
+            const speedBonus = Math.round(((15 - elapsedSec) / 15) * 500);
+            const earned = 500 + speedBonus;
+            p.score = (p.score || 0) + earned;
+            p.lastEarned = earned;
+            p.lastCorrect = true;
+          } else {
+            p.lastEarned = 0;
+            p.lastCorrect = false;
+          }
+        }
+      });
+    }
+
+    async function syncRoomState() {
+      if (!dbUrl) return;
+      const ranked = getRankedPlayers();
+      const ranksMap = {};
+      ranked.forEach((p, idx) => { ranksMap[p.id] = idx + 1; });
+
+      const qObj = questions[currentQIndex] || null;
+      const payload = {
+        pin: roomPin,
+        phase,
+        qIndex: currentQIndex,
+        totalQuestions: questions.length,
+        countdown: Math.max(0, countdownSec),
+        questionStartTime,
+        question: qObj ? { q: qObj.q, options: qObj.options, correct: phase === "reveal" ? qObj.correct : null } : null,
+        ranks: ranksMap,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await fetch(`${dbUrl}/rooms/${roomPin}/state.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    function startPollingPlayers() {
+      clearInterval(pollInterval);
+      pollInterval = setInterval(async () => {
+        if (!dbUrl) return;
+        try {
+          const res = await fetch(`${dbUrl}/rooms/${roomPin}/players.json`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const prevCount = Object.keys(players).length;
+          const incoming = data || {};
+
+          Object.entries(incoming).forEach(([id, inc]) => {
+            const existing = players[id] || { id, name: inc.name, score: 0, lastAnswerQ: -1 };
+            existing.name = inc.name || existing.name;
+            if (typeof inc.lastAnswerQ === "number" && inc.lastAnswerQ >= 0) {
+              if (existing.lastAnswerQ !== inc.lastAnswerQ || existing.lastAnswerAt !== inc.lastAnswerAt) {
+                existing.lastAnswerQ = inc.lastAnswerQ;
+                existing.lastChoice = inc.lastChoice;
+                existing.lastAnswerAt = inc.lastAnswerAt;
+                existing.scoredThisQ = false;
+              }
+            }
+            players[id] = existing;
+          });
+
+          if (phase === "question") {
+            evaluateAnswers();
+            for (const p of Object.values(players)) {
+              await fetch(`${dbUrl}/rooms/${roomPin}/players/${p.id}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  score: p.score || 0,
+                  lastEarned: p.lastEarned || 0,
+                  lastCorrect: !!p.lastCorrect
+                })
+              });
+            }
+            syncRoomState();
+          }
+
+          const newCount = Object.keys(players).length;
+          if (newCount > prevCount) playTone(660, 0.08);
+          renderLobbyPlayers();
+          renderLeaderboard();
+        } catch (_) {}
+      }, 900);
+    }
+
+    function renderLobbyPlayers() {
+      const list = Object.values(players);
+      document.getElementById("lobbyCount").textContent = list.length;
+      const grid = document.getElementById("lobbyPlayersGrid");
+      if (!list.length) {
+        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Waiting for players to join via QR code or Room PIN...</p>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm font-semibold truncate">
+          ${escapeHtml(p.name)}
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
+    }
+
+    updateSyncBadge();
+    renderSetup();
+  </script>
+</body>
+</html>
