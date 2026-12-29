@@ -3,135 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LivePulse — Player</title>
+  <title>MindRush Arena — Player</title>
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 16px;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0b1120;
-      color: #f8fafc;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      margin: 0; padding: 16px; min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.18), transparent 45%), linear-gradient(180deg, #050814 0%, #091024 60%, #050814 100%);
+      color: #f8fafc; display: flex; justify-content: center; align-items: center;
     }
-    .box {
-      width: 100%;
-      max-width: 420px;
-      background: #111827;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #1e293b;
-    }
-    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #020617;
-      color: #fff;
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-    button.main-btn {
-      width: 100%;
-      padding: 12px;
-      border: 0;
-      border-radius: 10px;
-      background: #10b981;
-      color: #020617;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 13px;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      border: 1px solid #6366f1;
-      background: #1e1b4b;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .center { text-align: center; padding: 16px 4px; }
-    .big { font-size: 52px; font-weight: 900; color: #fbbf24; margin: 10px 0; }
+    .box { width: 100%; max-width: 430px; background: rgba(15, 23, 48, 0.94); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 20px; padding: 20px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+    .brand { font-weight: 800; background: linear-gradient(90deg, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .pill-btn { border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(9, 16, 36, 0.9); color: #e2e8f0; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    label { display: block; font-size: 12px; color: #93c5fd; font-weight: 700; margin-bottom: 5px; }
+    input { width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px solid #334155; background: #060b19; color: #ffffff; font-size: 15px; margin-bottom: 13px; }
+    button.main-btn { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%); color: #031114; font-weight: 900; font-size: 15px; cursor: pointer; }
+    .opt-btn { width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(129, 140, 248, 0.55); background: #121a36; color: #f8fafc; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .opt-btn.selected { border-color: #22d3ee; background: #0e7490; }
+    .center { text-align: center; padding: 10px 4px; }
+    .big { font-size: 54px; font-weight: 900; color: #38bdf8; margin: 10px 0; }
     .muted { color: #94a3b8; font-size: 13px; }
-    .err { color: #f87171; font-size: 13px; margin-bottom: 10px; }
-    .ok { color: #34d399; font-size: 13px; font-weight: 700; }
-    .dbg { margin-top: 12px; font-size: 11px; color: #64748b; text-align: center; }
+    .err { color: #fda4af; font-size: 13px; margin-bottom: 10px; }
+    .ok { color: #34d399; font-size: 13px; font-weight: 800; }
+    .verdict-right { color: #34d399; font-size: 22px; font-weight: 900; }
+    .verdict-wrong { color: #fb7185; font-size: 22px; font-weight: 900; }
+    .final-board { margin-top: 14px; text-align: left; background: rgba(7, 13, 29, 0.94); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 12px; max-height: 270px; overflow-y: auto; }
+    .lb-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 9px; font-size: 13px; background: rgba(15, 23, 48, 0.72); margin-bottom: 6px; }
+    .lb-row.me { border: 1px solid #34d399; background: rgba(16, 185, 129, 0.18); }
+    .dbg { margin-top: 14px; font-size: 11px; color: #64748b; text-align: center; }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="topbar">
-      <strong>LivePulse Player</strong>
-      <span>
-        Rank: <strong id="rankVal" style="color:#fbbf24">#—</strong> |
-        Score: <strong id="scoreVal" style="color:#34d399">0</strong>
-      </span>
+      <span class="brand">MindRush Player</span>
+      <span>Rank: <strong id="rankVal" style="color:#fbbf24;">#—</strong> | Score: <strong id="scoreVal" style="color:#34d399;">0</strong></span>
+      <button id="audioToggleBtn" class="pill-btn" type="button">Sound: ON</button>
     </div>
 
-    <!-- JOIN -->
     <div id="viewJoin">
-      <h2 style="margin:0 0 6px;font-size:20px;">Join Quiz</h2>
-      <p class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
-      <label>Room PIN</label>
-      <input id="pinInput" type="text" maxlength="6" placeholder="e.g. 941666" />
-      <label>Your Name</label>
-      <input id="nameInput" type="text" placeholder="Apna naam likho" />
+      <h2 style="margin:0 0 6px;font-size:21px;">Join Quiz</h2>
+      <label>Room PIN</label><input id="pinInput" type="text" maxlength="6" placeholder="e.g. 941666" />
+      <label>Your Name</label><input id="nameInput" type="text" placeholder="Apna naam likho" />
       <div id="errMsg" class="err"></div>
       <button id="joinBtn" class="main-btn" type="button">Join Game</button>
     </div>
 
-    <!-- WAITING -->
     <div id="viewWait" class="center" style="display:none;">
       <div class="ok">JOINED</div>
-      <h2 id="waitName" style="margin:8px 0;"></h2>
-      <p class="muted">Laptop par <strong>Start Quiz</strong> dabane ka intezar karo...</p>
+      <h2 id="waitName" style="margin:8px 0;color:#38bdf8;"></h2>
+      <p class="muted">Start Quiz ka intezar karo...</p>
     </div>
 
-    <!-- 5s PREP -->
     <div id="viewPrep" class="center" style="display:none;">
       <div style="color:#fbbf24;font-weight:800;font-size:13px;">GET READY!</div>
       <div id="prepSec" class="big">5</div>
       <div id="prepQInfo" class="muted">Question 1</div>
     </div>
 
-    <!-- 15s QUESTION -->
     <div id="viewQuestion" style="display:none;">
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
         <span id="qNumLabel" class="muted">Question 1</span>
         <strong id="qSec" style="color:#fbbf24;">15s</strong>
       </div>
-      <h3 id="qText" style="margin:0 0 14px;font-size:18px;line-height:1.35;"></h3>
+      <h3 id="qText" style="margin:0 0 14px;font-size:18px;"></h3>
       <div id="optsWrap"></div>
       <div id="lockMsg" class="ok" style="display:none;text-align:center;margin-top:8px;">Answer locked!</div>
     </div>
 
-    <!-- RESULT -->
     <div id="viewResult" class="center" style="display:none;">
-      <h2 id="resTitle" style="margin:0 0 8px;"></h2>
-      <p id="resSub" class="muted" style="margin:0 0 14px;"></p>
-      <div style="font-size:15px;">
-        Rank: <strong id="resRank" style="color:#fbbf24">#—</strong> |
-        Total Score: <strong id="resScore" style="color:#34d399">0</strong>
+      <div id="resTitle" class="verdict-right"></div>
+      <p id="resSub" class="muted" style="margin:4px 0 10px;font-weight:700;"></p>
+      <div style="font-size:15px;">Rank: <strong id="resRank" style="color:#fbbf24;">#—</strong> | Total Score: <strong id="resScore" style="color:#34d399;">0</strong></div>
+      <div id="finalBoardWrap" class="final-board" style="display:none;">
+        <div id="finalBoardList"></div>
       </div>
     </div>
 
@@ -140,141 +86,105 @@
 
   <script>
     const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
+    const VAULT_SESSION_KEY = "mindrush_vault_session_v1";
     const urlPin = new URLSearchParams(window.location.search).get("room");
     const playerId = "p_" + Math.random().toString(36).slice(2, 9);
-
-    let roomPin = "";
-    let playerName = "";
-    let renderedQ = -1;
-    let answeredQ = -1;
-    let timer = null;
-
+    let roomPin = "", playerName = "", currentOptions = [], renderedKey = "", answeredQ = -1, pickedIdx = null;
+    let S = null, ME = null, es = null, pollT = 0, renderT = 0, muted = false;
     if (urlPin) document.getElementById("pinInput").value = urlPin.trim();
+    document.getElementById("audioToggleBtn").addEventListener("click", function() { muted = !muted; this.textContent = muted ? "Sound: OFF" : "Sound: ON"; });
 
-    function showOnly(id) {
-      ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => {
-        document.getElementById(v).style.display = (v === id) ? "block" : "none";
-      });
-    }
+    function showOnly(id) { ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => { document.getElementById(v).style.display = v === id ? "block" : "none"; }); }
 
-    document.getElementById("joinBtn").addEventListener("click", async () => {
-      const errEl = document.getElementById("errMsg");
+    function handleState(st) {
       const dbgEl = document.getElementById("dbgStatus");
-      errEl.textContent = "";
+      if (!st) { dbgEl.textContent = "Status: Room state null"; return; }
 
-      roomPin = document.getElementById("pinInput").value.trim();
-      playerName = document.getElementById("nameInput").value.trim();
-
-      if (!roomPin || !playerName) {
-        errEl.textContent = "Room PIN aur Name dono zaroori hain.";
+      // ONE-TIME QR AUTO-REDIRECT TO STAGE 1 (3D)
+      if (st.phase === "vault") {
+        let sess = null;
+        try { sess = JSON.parse(sessionStorage.getItem(VAULT_SESSION_KEY) || "null"); } catch (e) {}
+        const pidToUse = (sess && sess.playerId) || playerId;
+        const nameToUse = (sess && sess.playerName) || playerName || "Player";
+        const roomToUse = (sess && sess.roomPin) || roomPin || urlPin || "";
+        window.location.href =
+          "vault-stage1.html?room=" + encodeURIComponent(roomToUse) +
+          "&role=player&pid=" + encodeURIComponent(pidToUse) +
+          "&name=" + encodeURIComponent(nameToUse);
         return;
       }
 
-      try {
-        dbgEl.textContent = "Status: Connecting to room " + roomPin + "...";
-        const res = await fetch(`${DB_URL}/rooms/${roomPin}/state.json`);
-        const st = await res.json();
-        if (!st) {
-          errEl.textContent = "Room nahi mila. Laptop par Open QR Lobby dabao.";
-          dbgEl.textContent = "Status: Room not found";
-          return;
+      const rank = (st.ranks && st.ranks[playerId]) ? "#" + st.ranks[playerId] : "#—";
+      let score = (ME && typeof ME.score === "number") ? ME.score : 0;
+      if (!score && Array.isArray(st.leaderboard)) { const f = st.leaderboard.find(x => x.id === playerId); if (f) score = f.score || 0; }
+      document.getElementById("rankVal").textContent = rank; document.getElementById("scoreVal").textContent = score;
+      document.getElementById("resRank").textContent = rank; document.getElementById("resScore").textContent = score;
+      dbgEl.textContent = `Status: Phase=${st.phase} | Q=${(st.qIndex || 0) + 1} | Sec=${st.countdown ?? 0}`;
+
+      if (st.phase === "lobby") showOnly("viewWait");
+      else if (st.phase === "prep") { showOnly("viewPrep"); document.getElementById("prepSec").textContent = st.countdown ?? 5; document.getElementById("prepQInfo").textContent = `Question ${(st.qIndex || 0) + 1} of ${st.totalQuestions || 10}`; }
+      else if (st.phase === "question" && st.question) {
+        showOnly("viewQuestion");
+        currentOptions = Array.isArray(st.question.options) ? st.question.options : Object.values(st.question.options || {});
+        document.getElementById("qNumLabel").textContent = `Question ${(st.qIndex || 0) + 1} / ${st.totalQuestions || 10}`;
+        document.getElementById("qSec").textContent = `${st.countdown ?? 15}s`;
+        document.getElementById("qText").textContent = st.question.q;
+        const key = st.qIndex + "|" + st.question.q;
+        if (renderedKey !== key) {
+          renderedKey = key; answeredQ = -1; pickedIdx = null; document.getElementById("lockMsg").style.display = "none";
+          const letters = ["A", "B", "C", "D"];
+          document.getElementById("optsWrap").innerHTML = currentOptions.map((opt, i) => `<button type="button" class="opt-btn" onclick="pickOption(${i}, ${st.qIndex})">${letters[i]}. ${String(opt).replace(/</g, "<")}</button>`).join("");
         }
-
-        await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: playerName, score: 0, lastAnswerQ: -1, joinedAt: Date.now() })
-        });
-
-        document.getElementById("waitName").textContent = playerName;
-        showOnly("viewWait");
-        dbgEl.textContent = "Status: Joined (" + roomPin + ") • Waiting for Start Quiz";
-        startLoop();
-      } catch (e) {
-        errEl.textContent = "Join error: " + e.message;
-        dbgEl.textContent = "Status: Join failed";
-      }
-    });
-
-    async function pickOption(idx, qIdx) {
-      if (answeredQ === qIdx) return;
-      answeredQ = qIdx;
-      document.getElementById("lockMsg").style.display = "block";
-      document.querySelectorAll(".opt-btn").forEach(b => (b.disabled = true));
-      try {
-        await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() })
-        });
-      } catch (e) {
-        document.getElementById("dbgStatus").textContent = "Status: Answer send error - " + e.message;
+      } else if (st.phase === "reveal" || st.phase === "finished") {
+        showOnly("viewResult");
+        const titleEl = document.getElementById("resTitle");
+        if (st.phase === "finished") { titleEl.className = "verdict-right"; titleEl.textContent = "Quiz Completed!"; document.getElementById("resSub").textContent = `Final Score: ${score} pts`; }
+        else { const ok = !!(ME && ME.lastAnswerQ === st.qIndex && ME.lastCorrect); titleEl.className = ok ? "verdict-right" : "verdict-wrong"; titleEl.textContent = ok ? "Right Answer" : "Wrong Answer"; document.getElementById("resSub").textContent = `+${(ME && ME.lastAnswerQ === st.qIndex && ME.lastEarned) || 0} points`; }
+        const wrap = document.getElementById("finalBoardWrap"), list = document.getElementById("finalBoardList");
+        if (Array.isArray(st.leaderboard) && st.leaderboard.length) {
+          wrap.style.display = "block";
+          list.innerHTML = st.leaderboard.map((x, i) => `<div class="lb-row ${x.id === playerId ? "me" : ""}"><span>#${x.rank || (i + 1)} ${x.name}</span><strong style="color:#34d399;">${x.score || 0} pts</strong></div>`).join("");
+        }
       }
     }
 
-    function startLoop() {
-      if (timer) clearInterval(timer);
-      timer = setInterval(async () => {
-        const dbgEl = document.getElementById("dbgStatus");
-        try {
-          const [sRes, pRes] = await Promise.all([
-            fetch(`${DB_URL}/rooms/${roomPin}/state.json`),
-            fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`)
-          ]);
-          const st = await sRes.json();
-          const me = await pRes.json();
-          if (!st) {
-            dbgEl.textContent = "Status: Room state null";
-            return;
-          }
-
-          const rank = (st.ranks && st.ranks[playerId]) ? `#${st.ranks[playerId]}` : "#—";
-          const score = (me && typeof me.score === "number") ? me.score : 0;
-
-          document.getElementById("rankVal").textContent = rank;
-          document.getElementById("scoreVal").textContent = score;
-          document.getElementById("resRank").textContent = rank;
-          document.getElementById("resScore").textContent = score;
-          dbgEl.textContent = `Status: Phase=${st.phase} | Q=${(st.qIndex || 0) + 1} | Sec=${st.countdown ?? 0}`;
-
-          if (st.phase === "lobby") {
-            showOnly("viewWait");
-          } else if (st.phase === "prep") {
-            showOnly("viewPrep");
-            document.getElementById("prepSec").textContent = st.countdown ?? 5;
-            document.getElementById("prepQInfo").textContent = `Question ${(st.qIndex || 0) + 1} of ${st.totalQuestions || 10}`;
-          } else if (st.phase === "question" && st.question) {
-            showOnly("viewQuestion");
-            document.getElementById("qNumLabel").textContent = `Question ${(st.qIndex || 0) + 1} / ${st.totalQuestions || 10}`;
-            document.getElementById("qSec").textContent = `${st.countdown ?? 15}s`;
-            document.getElementById("qText").textContent = st.question.q;
-
-            if (renderedQ !== st.qIndex) {
-              renderedQ = st.qIndex;
-              answeredQ = -1;
-              document.getElementById("lockMsg").style.display = "none";
-              const letters = ["A", "B", "C", "D"];
-              document.getElementById("optsWrap").innerHTML = st.question.options.map((opt, i) =>
-                `<button type="button" class="opt-btn" onclick="pickOption(${i}, ${st.qIndex})">${letters[i]}. ${opt}</button>`
-              ).join("");
-            }
-          } else if (st.phase === "reveal" || st.phase === "finished") {
-            showOnly("viewResult");
-            if (st.phase === "finished") {
-              document.getElementById("resTitle").textContent = "Quiz Over!";
-              document.getElementById("resSub").textContent = "Laptop screen par final winners dekho.";
-            } else if (me && me.lastAnswerQ === st.qIndex) {
-              document.getElementById("resTitle").textContent = me.lastCorrect ? "Sahi Jawab! 🎉" : "Galat Jawab";
-              document.getElementById("resSub").textContent = `+${me.lastEarned || 0} points`;
-            } else {
-              document.getElementById("resTitle").textContent = "Time Khatam";
-              document.getElementById("resSub").textContent = "+0 points";
-            }
-          }
-        } catch (e) {
-          dbgEl.textContent = "Status: Poll error - " + e.message;
-        }
-      }, 700);
+    function applyChange(path, data, isPatch) {
+      const segs = path.split("/").filter(Boolean);
+      if (!segs.length) { S = isPatch ? Object.assign(S || {}, data || {}) : data; return; }
+      if (!S) S = {};
+      let o = S; for (let i = 0; i < segs.length - 1; i++) { if (!o[segs[i]]) o[segs[i]] = {}; o = o[segs[i]]; }
+      const last = segs[segs.length - 1];
+      if (isPatch) o[last] = Object.assign(o[last] || {}, data || {}); else o[last] = data;
+    }
+    function connectStream() {
+      if (es) try { es.close(); } catch (e) {}
+      es = new EventSource(`${DB_URL}/rooms/${roomPin}/state.json`);
+      es.addEventListener("put", e => { const m = JSON.parse(e.data); applyChange(m.path || "/", m.data, false); clearTimeout(renderT); renderT = setTimeout(() => handleState(S), 45); });
+      es.addEventListener("patch", e => { const m = JSON.parse(e.data); applyChange(m.path || "/", m.data, true); clearTimeout(renderT); renderT = setTimeout(() => handleState(S), 45); });
+    }
+    async function safetyPoll() {
+      if (!roomPin) return;
+      try {
+        const [rs, rm] = await Promise.all([fetch(`${DB_URL}/rooms/${roomPin}/state.json`), fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`)]);
+        const st = await rs.json(); ME = await rm.json();
+        if (st) { S = st; handleState(S); }
+      } catch (e) {}
+    }
+    document.getElementById("joinBtn").addEventListener("click", async () => {
+      roomPin = document.getElementById("pinInput").value.trim(); playerName = document.getElementById("nameInput").value.trim();
+      if (!roomPin || !playerName) { document.getElementById("errMsg").textContent = "PIN aur Name dono zaroori hain."; return; }
+      const res = await fetch(`${DB_URL}/rooms/${roomPin}/state.json`); const st = await res.json();
+      if (!st) { document.getElementById("errMsg").textContent = "Room nahi mila."; return; }
+      await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: playerName, score: 0, lastAnswerQ: -1, joinedAt: Date.now() }) });
+      try { sessionStorage.setItem(VAULT_SESSION_KEY, JSON.stringify({ roomPin, playerId, playerName })); } catch (e) {}
+      document.getElementById("waitName").textContent = playerName; S = st; showOnly("viewWait"); connectStream();
+      clearInterval(pollT); pollT = setInterval(safetyPoll, 1500); handleState(S);
+    });
+    async function pickOption(idx, qIdx) {
+      if (answeredQ === qIdx) return; answeredQ = qIdx; pickedIdx = idx;
+      document.getElementById("lockMsg").style.display = "block";
+      document.querySelectorAll(".opt-btn").forEach((b, i) => { b.disabled = true; if (i === idx) b.classList.add("selected"); });
+      await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() }) });
     }
   </script>
 </body>
